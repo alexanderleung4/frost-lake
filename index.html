@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101f23"><title>再熬一天 · 封湖季</title>
+<link rel="stylesheet" href="./lake-d54e556eeebc24.css">
+
+</head>
+<body>
+<canvas id="lake" tabindex="-1" aria-label="寒霜湖三维场景"></canvas>
+<div id="weather"></div><div id="backdrop"></div><div id="grain"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+ <filter id="ink" x="-5%" y="-10%" width="110%" height="120%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".23" numOctaves="3" result="rough"/>
+ <feDisplacementMap in="SourceGraphic" in2="rough" scale="3" xChannelSelector="G" yChannelSelector="B" result="print"/>
+ <feColorMatrix in="rough" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  7 6 0 0 -3.35" result="specks"/>
+ <feComposite in="print" in2="specks" operator="in"/>
+ </filter>
+ <symbol id="crest" viewBox="0 0 90 90">
+ <g fill="none" stroke="currentColor" stroke-width="2"><path d="M45 3 83 24V66L45 87 7 66V24Z" stroke-linejoin="round"/><path d="M7 52 31 28 49 48M39 37 52 22 82 54M29 54 44 43 59 56M20 63H70M32 69H56M40 75H50"/><circle cx="65" cy="25" r="4"/></g>
+ <path fill="currentColor" d="M21 38 15 50H18L12 58H30L24 50H27ZM67 41 62 51H64L59 58H76L71 51H73ZM31 28 37 36 31 34 24 39Z"/></symbol>
+ </defs>
+</svg>
+<main id="ui"></main><section id="hud" hidden>
+<div id="subtle"></div>
+<div id="daytime"></div><div id="bearings"></div><div id="tasks"></div><div id="stats"></div>
+<div id="hints"></div><div id="focus"></div><div id="reticle"></div><div id="notice"></div><div id="markers"></div>
+<div id="dialogue" aria-live="polite"></div><div id="charge" hidden></div><div id="posture"></div>
+<nav id="belt" aria-label="快捷工具栏"></nav>
+<button id="pauseButton" aria-label="暂停">Ⅱ</button>
+</section>
+<div id="screen"></div>
+<aside id="toast" role="status"></aside>
+<noscript>请允许浏览器运行 JavaScript。</noscript>
+<div id="incoming" style="position:fixed;inset:0;background:#0f2026;color:#f5efdd;display:grid;place-content:center;text-align:center;z-index:9999;font:16px/2 system-ui,sans-serif"><div style="letter-spacing:.28em;color:#eaca86">寒霜湖　/　封湖季</div><strong style="font:700 clamp(38px,6vw,82px)/2 SimSun,serif">再熬一天</strong><div id="arrival">正在准备湖区资源…</div><div style="font-size:14px;color:#b7c6cb;padding:16px;max-width:34em">开发中公测 · 电脑键鼠<br>连接成功时按匿名浏览器统计浏览次数与前台时长。<br>存档保留在当前浏览器。网络受限时仍可独自求生或参加人机赛。真人赛向同局显示昵称和职业。</div></div><script>(()=>{
+ const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+ const page=token()
+ let visitor=token()
+ try {
+  const key='oneMore.frost.winter.visitor'
+  if(/^[a-f0-9]{32}$/.test(localStorage.getItem(key)||''))visitor=localStorage.getItem(key)
+  else localStorage.setItem(key,visitor)
+ }catch{}
+ let prev,off=navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'
+ function send(active){
+  if(off||(!active&&prev===false))return
+  prev=active
+  fetch('https://frostlake-survival.alexanderleung4.chatgpt.site/api/visit',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({visitor,page,active})}).catch(()=>{})
+ }
+ document.addEventListener('visibilitychange',()=>send(!document.hidden))
+ window.addEventListener('pagehide',()=>send(false))
+ window.addEventListener('pageshow',e=>{if(e.persisted)send(!document.hidden)})
+ send(!document.hidden)
+ setInterval(()=>{if(!document.hidden)send(true)},30000)
+})()
+
+;(function start(files){
+ const panel=document.getElementById('incoming'),msg=document.getElementById('arrival')
+ if(matchMedia('(pointer:coarse)').matches&&matchMedia('(hover:none)').matches){
+  msg.textContent='请在电脑浏览器打开本页，手机暂不支持游玩。'
+  const b=document.createElement('button')
+  b.textContent='复制游戏链接';b.style='display:block;margin:18px auto;color:#f6dba7;font-size:18px'
+  b.onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname);b.textContent='链接已复制'}catch{b.textContent=location.origin}}
+  msg.after(b);return
+ }
+ let n=0,bad=false
+ function error(){bad=true;msg.textContent='湖区资源加载失败，请刷新页面重试。'}
+ for(const src of files){
+  const script=document.createElement('script')
+  script.async=false
+  script.src=src
+  script.onerror=error
+  script.onload=()=>{
+   if(bad)return
+   msg.textContent='正在准备湖区资源　'+(++n)+' / '+files.length
+   if(n===files.length)panel.remove()
+  }
+  document.body.append(script)
+ }
+})(["./lake-fd0b84929b17ba.js","./lake-43aeb50fdea9f7.js","./lake-c54b4fb8b0ab85.js","./lake-dd1e344511d28d.js","./lake-98dcc2951d2d4b.js"])</script></body></html>
